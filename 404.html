@@ -12,6 +12,25 @@
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
   <style>
+    /* 404 页是浅色底，把默认透明的深色导航改成白底深字 */
+    #header {
+      background: #fff !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+    }
+    #header .sitename {
+      color: #2c3e50 !important;
+      font-weight: 600;
+    }
+    #header .sitename + span {
+      color: var(--accent-color, #feb900) !important;
+    }
+    #navmenu a {
+      color: #52565e !important;
+    }
+    #navmenu a:hover,
+    #navmenu a.active {
+      color: var(--accent-color, #feb900) !important;
+    }
     .nf-main {
       min-height: 78vh;
       display: flex;
