@@ -57,4 +57,4 @@ git push
 - 42 个产品详情页没有询价表单/按钮
 - 首页模板遗留的客户证言（Saul Goodman / Sara Wilson）需替换为真实客户
 - 首页约 8.9 MB，图片未压缩、无懒加载，建议转 WebP
-- 全站邮箱已统一为 `info@joyeequip.com`，需在邮箱服务商处创建该账号
+- 全站邮箱已统一为 `komalkenny@163.com`，需在邮箱服务商处创建该账号
