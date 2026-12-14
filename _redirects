@@ -1,0 +1,2 @@
+# 301: 让 /index.html 与 / 统一，避免重复收录
+/index.html  /  301!
