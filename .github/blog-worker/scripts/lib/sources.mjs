@@ -197,38 +197,53 @@ export async function discoverCandidates(categoryNumber, config, asOfDate) {
     : null;
 
   const batches = [];
+  const feedIssues = [];
   for (const feedKey of discovery.feeds ?? []) {
     const descriptor = FEEDS[feedKey];
     if (!descriptor) throw new Error(`Unknown feed ${feedKey}`);
     const source = sourceForDomain(policy, descriptor.domain);
     if (!source) throw new Error(`Feed domain ${descriptor.domain} is not on the source allowlist`);
-    const items = await fetchFeed(descriptor);
-    batches.push(
-      items.map((item) => ({
-        ...item,
-        outlet: source.outlet,
-        domain: descriptor.domain,
-        editorialGate: source.editorial_gate,
-        feed: feedKey,
-      })),
-    );
+    try {
+      const items = await fetchFeed(descriptor);
+      batches.push(
+        items.map((item) => ({
+          ...item,
+          outlet: source.outlet,
+          domain: descriptor.domain,
+          editorialGate: source.editorial_gate,
+          feed: feedKey,
+        })),
+      );
+    } catch (error) {
+      feedIssues.push(`${feedKey}: ${error.message}`);
+      console.log(`Feed ${feedKey} skipped: ${error.message}`);
+    }
   }
 
   for (const topic of discovery.jptTopics ?? []) {
     const source = sourceForDomain(policy, 'jpt.spe.org');
     if (!source) throw new Error('JPT must be on the source allowlist');
-    const items = await fetchJptTopic(topic);
-    batches.push(
-      items
-        .filter((item) => !item.excluded)
-        .map((item) => ({
-          ...item,
-          outlet: source.outlet,
-          domain: 'jpt.spe.org',
-          editorialGate: source.editorial_gate,
-          feed: `jpt-topic:${topic}`,
-        })),
-    );
+    try {
+      const items = await fetchJptTopic(topic);
+      batches.push(
+        items
+          .filter((item) => !item.excluded)
+          .map((item) => ({
+            ...item,
+            outlet: source.outlet,
+            domain: 'jpt.spe.org',
+            editorialGate: source.editorial_gate,
+            feed: `jpt-topic:${topic}`,
+          })),
+      );
+    } catch (error) {
+      feedIssues.push(`jpt-topic:${topic}: ${error.message}`);
+      console.log(`JPT topic ${topic} skipped: ${error.message}`);
+    }
+  }
+
+  if (!batches.length) {
+    throw new Error(`Every discovery source failed:\n${feedIssues.join('\n')}`);
   }
 
   const seen = new Set();
