@@ -268,7 +268,17 @@ export async function discoverCandidates(categoryNumber, config, asOfDate) {
   }
 
   merged.sort((a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title));
-  const limited = merged.slice(0, config.limits.candidateLimit);
+  const byOutlet = new Map();
+  for (const candidate of merged) {
+    if (!byOutlet.has(candidate.outlet)) byOutlet.set(candidate.outlet, []);
+    byOutlet.get(candidate.outlet).push(candidate);
+  }
+  const limited = [];
+  for (let position = 0; limited.length < config.limits.candidateLimit; position += 1) {
+    const round = [...byOutlet.values()].map((entries) => entries[position]).filter(Boolean);
+    if (!round.length) break;
+    limited.push(...round.slice(0, config.limits.candidateLimit - limited.length));
+  }
   return limited.map((candidate, index) => ({
     ...candidate,
     id: `C${String(index + 1).padStart(2, '0')}`,

@@ -59,6 +59,8 @@ ${items}
 }
 
 function renderPublishedBlocks(post) {
+  const claims = new Map(post.claims.map((claim) => [claim.id, claim]));
+  const sourceNumbers = new Map(post.sources.map((source, index) => [source.id, index + 1]));
   const blocks = [];
   for (const block of post.article.blocks) {
     if (block.type === 'h3') {
@@ -74,7 +76,10 @@ function renderPublishedBlocks(post) {
           if (segment.href) {
             return `<a href="${escapeHtml(segment.href)}" style="color:inherit;text-decoration:underline">${escapeHtml(segment.text)}</a>`;
           }
-          return escapeHtml(segment.text);
+          const text = escapeHtml(segment.text);
+          const sourceId = claims.get(segment.claim)?.sourceId;
+          if (!sourceNumbers.has(sourceId)) return text;
+          return `${text} <sup><a href="#source-${escapeHtml(sourceId)}" aria-label="Source ${sourceNumbers.get(sourceId)}">[${sourceNumbers.get(sourceId)}]</a></sup>`;
         })
         .join('');
       blocks.push(`                  <p>${inner}</p>`);
@@ -90,7 +95,7 @@ function renderSources(post) {
       const title = escapeHtml(source.title);
       const outlet = escapeHtml(source.outlet);
       const date = escapeHtml(source.published);
-      return `                    <li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${outlet}, “${title}” (${date})</a></li>`;
+      return `                    <li id="source-${escapeHtml(source.id)}"><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${outlet}, “${title}” (${date})</a></li>`;
     })
     .join('\n');
   return `
@@ -119,6 +124,7 @@ function buildArticleInner(post, recentCards) {
                     <li class="d-flex align-items-center"><i class="bi bi-person"></i> <a href="#">${escapeHtml(site.author)}</a></li>
                     <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <a href="#"><time
                           datetime="${escapeHtml(site.publishedDate)}">${escapeHtml(site.displayDate)}</time></a></li>
+                    ${site.readingMinutes ? `<li class="d-flex align-items-center">${site.readingMinutes} min read</li>` : ''}
                   </ul>
                 </div><!-- End meta top -->
 

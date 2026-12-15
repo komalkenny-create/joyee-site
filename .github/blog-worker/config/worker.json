@@ -12,10 +12,10 @@
     "3": "Oilfield Equipment"
   },
   "limits": {
-    "wordMin": 500,
-    "wordMax": 1050,
+    "wordMin": 1200,
+    "wordMax": 1600,
     "claimMin": 6,
-    "claimMax": 22,
+    "claimMax": 32,
     "candidateLimit": 30,
     "paragraphsInPrompt": 120,
     "repairAttempts": 2,

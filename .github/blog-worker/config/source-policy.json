@@ -88,7 +88,7 @@
       "guidance": "Prefer technical sources from the last three years. Older material is allowed only when it remains the clearest available explanation and is not presented as current news."
     }
   },
-  "min_sources": 1,
+  "min_sources": 2,
   "max_sources": 2,
   "language": "en",
   "persona": "An industry observer writing from the perspective of a global equipment and building-materials supplier: practical, procurement-aware, never pretending to be a neutral newspaper.",

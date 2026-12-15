@@ -5,8 +5,8 @@ export function llmConfig() {
   if (!apiKey) throw new Error('DEEPSEEK_API_KEY is not configured.');
   return {
     apiKey,
-    baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, ''),
-    model: process.env.DEEPSEEK_MODEL || 'deepseek-flash',
+    baseUrl: 'https://api.deepseek.com',
+    model: 'deepseek-flash',
   };
 }
 
@@ -33,7 +33,7 @@ function parseJsonContent(content) {
   }
 }
 
-export async function chatJson({ system, user, maxTokens = 6000, temperature = 0.2 }) {
+export async function chatJson({ system, user, maxTokens = 6000 }) {
   const { apiKey, baseUrl, model } = llmConfig();
   let lastError;
   let tokenLimit = maxTokens;
@@ -51,11 +51,13 @@ export async function chatJson({ system, user, maxTokens = 6000, temperature = 0
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
-          temperature,
+          thinking: { type: 'enabled' },
+          reasoning_effort: 'max',
           max_tokens: tokenLimit,
           response_format: { type: 'json_object' },
         }),
-        signal: AbortSignal.timeout(180_000),
+        redirect: 'error',
+        signal: AbortSignal.timeout(240_000),
       });
       const payloadText = await response.text();
       if (!response.ok) {

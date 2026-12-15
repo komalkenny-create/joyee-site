@@ -1,126 +1,135 @@
-name: Weekly blog draft
+name: Weekly industry blog and Pages
 
 on:
+  push:
+    branches: [main]
   schedule:
-    # 09:30 Asia/Shanghai every Saturday
-    - cron: '30 1 * * 6'
+    # 09:23 Asia/Shanghai
+    - cron: '23 1 * * 6'
   workflow_dispatch:
     inputs:
+      operation:
+        description: Operation to run
+        type: choice
+        options: [preview, deploy-current]
+        default: preview
       post_date:
-        description: 'Post date in Asia/Shanghai (YYYY-MM-DD). Leave empty for today.'
-        required: false
+        description: Optional preview date (YYYY-MM-DD, Asia/Shanghai)
         type: string
-      dry_run:
-        description: 'Generate the review artifact only; do not create a branch or pull request.'
-        required: false
-        default: true
-        type: boolean
 
-permissions:
-  contents: write
-  pull-requests: write
-
+permissions: {}
 concurrency:
-  group: weekly-blog
+  group: joyee-pages
   cancel-in-progress: false
 
 jobs:
-  draft:
+  article:
+    if: (github.event_name == 'schedule' && vars.BLOG_PUBLISH_WEEKLY == 'true') || (github.event_name == 'workflow_dispatch' && inputs.operation == 'preview')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      post: ${{ steps.date.outputs.post }}
     steps:
-      - name: Check out the site
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-
-      - name: Generate draft and review artifact
+      - name: Resolve publication date
+        id: date
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || 'deepseek-flash' }}
-          BLOG_POST_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.post_date || '' }}
-          BLOG_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-        run: node .github/blog-worker/scripts/worker.mjs
-
-      - name: Read draft metadata
-        id: meta
-        run: |
-          echo "branch=$(jq -r '.branch' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
-          echo "artifact=$(jq -r '.artifactName' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
-          echo "dry_run=$(jq -r '.dryRun' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
-          echo "post_id=$(jq -r '.postId' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
-
-      - name: Upload editorial review artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.meta.outputs.artifact }}
-          path: .blog-run/artifact
-          retention-days: 30
-          if-no-files-found: error
-
-      - name: Create draft pull request
-        id: pr
-        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          MANUAL_DATE: ${{ inputs.post_date }}
         run: |
           set -euo pipefail
-          BRANCH="$(jq -r '.branch' .blog-run/run.json)"
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            echo "Branch $BRANCH already exists; not creating a duplicate draft."
-            echo "skipped=true" >> "$GITHUB_OUTPUT"
-            echo "url=$(gh pr list --head "$BRANCH" --json url -q '.[0].url' 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+            day="$(TZ=Asia/Shanghai date -d "$created" +%F)"
+            weekday="$(date -u -d "$day" +%u)"
+            day="$(date -u -d "$day - $(((weekday + 1) % 7)) days" +%F)"
+          else
+            day="${MANUAL_DATE:-$(TZ=Asia/Shanghai date +%F)}"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add -- $(jq -r '.changedFiles[]' .blog-run/run.json)
-          git commit -m "Weekly blog draft: $(jq -r '.postId' .blog-run/run.json)"
-          git push origin "$BRANCH"
-          URL="$(gh pr create --draft --base main --head "$BRANCH" --title "$(jq -r '.prTitle' .blog-run/run.json)" --body-file .blog-run/pr-body.md)"
-          echo "skipped=false" >> "$GITHUB_OUTPUT"
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "Draft PR: $URL"
-
-      - name: Write run summary
-        if: ${{ success() }}
-        env:
-          PR_URL: ${{ steps.pr.outputs.url }}
-          SKIPPED: ${{ steps.pr.outputs.skipped }}
-        run: |
-          POST_ID="$(jq -r '.postId' .blog-run/run.json)"
-          TITLE="$(jq -r '.title' .blog-run/run.json)"
-          CLAIMS="$(jq -r '.claimCount' .blog-run/run.json)"
-          WORDS="$(jq -r '.wordCount' .blog-run/run.json)"
-          OUTLET="$(jq -r '.source.outlet' .blog-run/run.json)"
-          SOURCE="$(jq -r '.source.title' .blog-run/run.json)"
-          ARTIFACT="$(jq -r '.artifactName' .blog-run/run.json)"
-          DRY="$(jq -r '.dryRun' .blog-run/run.json)"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$(date -u -d "$day" +%F)" == "$day" ]]
+          post="blogs/blog-details-${day//-/}.html"
+          exists=false
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "$post" ]]; then
+            exists=true
+          fi
           {
-            echo "## Weekly blog draft"
-            echo ""
-            echo "- **Post:** \`$POST_ID\`"
-            echo "- **Title:** $TITLE"
-            echo "- **Source:** $OUTLET — $SOURCE"
-            echo "- **Cited claims:** $CLAIMS"
-            echo "- **Words:** $WORDS"
-            echo "- **Review artifact:** \`$ARTIFACT\`"
-            if [ "$DRY" = "true" ]; then
-              echo "- **Draft PR:** none (dry run)"
-            elif [ "$SKIPPED" = "true" ]; then
-              echo "- **Draft PR:** already exists${PR_URL:+ — $PR_URL}"
-            else
-              echo "- **Draft PR:** ${PR_URL:-unknown}"
-            fi
-            echo ""
-            echo "**Human review is required. Download the artifact, verify every cited claim against its source, and only then mark the PR ready and merge it. Merging publishes the article.**"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "date=$day"
+            echo "post=$post"
+            echo "exists=$exists"
+          } >> "$GITHUB_OUTPUT"
+      - name: Write, verify quotes and fact-check
+        if: steps.date.outputs.exists != 'true'
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          BLOG_POST_DATE: ${{ steps.date.outputs.date }}
+          BLOG_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        run: node .github/blog-worker/scripts/worker.mjs
+      - name: Save review and validation reports
+        if: steps.date.outputs.exists != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: editorial-review-${{ steps.date.outputs.date }}
+          path: .blog-run/artifact/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Commit reviewed article
+        id: commit
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POST: ${{ steps.date.outputs.post }}
+          EXISTS: ${{ steps.date.outputs.exists }}
+          POST_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          set -euo pipefail
+          if [[ "$EXISTS" != true ]]; then
+            jq -e '.reviewState == "passed" and .sourceCount == 2 and .wordCount >= 1200 and .wordCount <= 1600' .blog-run/run.json > /dev/null
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- "$POST" blog.html index.html sitemap.xml
+            git commit -m "Publish JOYEE technical blog for $POST_DATE"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: article
+    if: always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy-current') || (github.event_name == 'schedule' && needs.article.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ needs.article.outputs.sha || github.sha }}
+          persist-credentials: false
+      - name: Stage site files
+        run: |
+          set -euo pipefail
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: pages
+      - name: Verify the published article, listing and sitemap
+        if: github.event_name == 'schedule'
+        env:
+          BLOG_PUBLIC_POST: ${{ needs.article.outputs.post }}
+        run: node .github/blog-worker/scripts/verify-live.mjs

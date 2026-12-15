@@ -74,7 +74,7 @@ function addParagraphSpacing(segments) {
   }
 }
 
-export function normalizeDraft(raw, source) {
+export function normalizeDraft(raw, sources) {
   if (!raw || typeof raw !== 'object') throw new Error('Draft is not a JSON object.');
   const title = oneLine(raw.title);
   const excerpt = oneLine(raw.excerpt);
@@ -136,6 +136,7 @@ export function normalizeDraft(raw, source) {
     if (!rawClaimMap.has(claimId)) throw new Error(`Segment cites unknown claim ${claimId}.`);
   }
 
+  const sourceMap = new Map(sources.map((source) => [source.id, source]));
   const claims = [];
   for (const claimId of useOrder) {
     const claim = rawClaimMap.get(claimId);
@@ -145,8 +146,9 @@ export function normalizeDraft(raw, source) {
       .find((segment) => segment.claim === claimId);
     if (!draftSegment) throw new Error(`Claim ${claimId} has no draft segment.`);
 
-    const sourceId = String(claim.sourceId ?? source.id).trim();
-    if (sourceId !== source.id) {
+    const sourceId = String(claim.sourceId ?? '').trim();
+    const source = sourceMap.get(sourceId);
+    if (!source) {
       throw new Error(`Claim ${claimId} refers to unexpected source ${sourceId}.`);
     }
     const paragraphNumber = Number(claim.paragraph);
