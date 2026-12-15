@@ -1,0 +1,126 @@
+name: Weekly blog draft
+
+on:
+  schedule:
+    # 09:30 Asia/Shanghai every Saturday
+    - cron: '30 1 * * 6'
+  workflow_dispatch:
+    inputs:
+      post_date:
+        description: 'Post date in Asia/Shanghai (YYYY-MM-DD). Leave empty for today.'
+        required: false
+        type: string
+      dry_run:
+        description: 'Generate the review artifact only; do not create a branch or pull request.'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-blog
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate draft and review artifact
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || 'deepseek-flash' }}
+          BLOG_POST_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.post_date || '' }}
+          BLOG_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node .github/blog-worker/scripts/worker.mjs
+
+      - name: Read draft metadata
+        id: meta
+        run: |
+          echo "branch=$(jq -r '.branch' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
+          echo "artifact=$(jq -r '.artifactName' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$(jq -r '.dryRun' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
+          echo "post_id=$(jq -r '.postId' .blog-run/run.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload editorial review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.artifact }}
+          path: .blog-run/artifact
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Create draft pull request
+        id: pr
+        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="$(jq -r '.branch' .blog-run/run.json)"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "Branch $BRANCH already exists; not creating a duplicate draft."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            echo "url=$(gh pr list --head "$BRANCH" --json url -q '.[0].url' 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -- $(jq -r '.changedFiles[]' .blog-run/run.json)
+          git commit -m "Weekly blog draft: $(jq -r '.postId' .blog-run/run.json)"
+          git push origin "$BRANCH"
+          URL="$(gh pr create --draft --base main --head "$BRANCH" --title "$(jq -r '.prTitle' .blog-run/run.json)" --body-file .blog-run/pr-body.md)"
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Draft PR: $URL"
+
+      - name: Write run summary
+        if: ${{ success() }}
+        env:
+          PR_URL: ${{ steps.pr.outputs.url }}
+          SKIPPED: ${{ steps.pr.outputs.skipped }}
+        run: |
+          POST_ID="$(jq -r '.postId' .blog-run/run.json)"
+          TITLE="$(jq -r '.title' .blog-run/run.json)"
+          CLAIMS="$(jq -r '.claimCount' .blog-run/run.json)"
+          WORDS="$(jq -r '.wordCount' .blog-run/run.json)"
+          OUTLET="$(jq -r '.source.outlet' .blog-run/run.json)"
+          SOURCE="$(jq -r '.source.title' .blog-run/run.json)"
+          ARTIFACT="$(jq -r '.artifactName' .blog-run/run.json)"
+          DRY="$(jq -r '.dryRun' .blog-run/run.json)"
+          {
+            echo "## Weekly blog draft"
+            echo ""
+            echo "- **Post:** \`$POST_ID\`"
+            echo "- **Title:** $TITLE"
+            echo "- **Source:** $OUTLET — $SOURCE"
+            echo "- **Cited claims:** $CLAIMS"
+            echo "- **Words:** $WORDS"
+            echo "- **Review artifact:** \`$ARTIFACT\`"
+            if [ "$DRY" = "true" ]; then
+              echo "- **Draft PR:** none (dry run)"
+            elif [ "$SKIPPED" = "true" ]; then
+              echo "- **Draft PR:** already exists${PR_URL:+ — $PR_URL}"
+            else
+              echo "- **Draft PR:** ${PR_URL:-unknown}"
+            fi
+            echo ""
+            echo "**Human review is required. Download the artifact, verify every cited claim against its source, and only then mark the PR ready and merge it. Merging publishes the article.**"
+          } >> "$GITHUB_STEP_SUMMARY"

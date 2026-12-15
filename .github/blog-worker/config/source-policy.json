@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "editorial_gate": {
+    "description": "Only vertical trade media that publish original, editorially reviewed journalism. The outlet must have a named editorial team or masthead, a corrections/editorial policy, and a clear separation between editorial and sponsored content. Vendor press releases, association blogs, Wikipedia, content farms, AI-generated aggregators and unattributed listicles do not qualify.",
+    "required_checks": [
+      "Outlet is a recognised vertical publication for oil and gas, energy equipment, or construction/building materials",
+      "Article has a named author or a staff byline and a publication date",
+      "Article is editorial content, not sponsored content, a press release, or a vendor white paper",
+      "The facts relied on come from the article text, not from a search-result snippet"
+    ]
+  },
+  "allowlist": [
+    {
+      "domain": "jpt.spe.org",
+      "outlet": "Journal of Petroleum Technology (SPE)",
+      "scopes": ["oil-gas-news", "oilfield-equipment"],
+      "editorial_gate": "SPE's editorially produced trade journal with named staff and a masthead",
+      "notes": "Full article HTML is accessible to the fetch helper."
+    },
+    {
+      "domain": "plasticsnews.com",
+      "outlet": "Plastics News (Crain Communications)",
+      "scopes": ["building-materials", "oil-gas-news"],
+      "editorial_gate": "Crain Communications trade publication with named editors and original reporting",
+      "notes": "Article body is embedded in Fusion.globalContent on the page and is accessible to the fetch helper."
+    },
+    {
+      "domain": "enr.com",
+      "outlet": "Engineering News-Record",
+      "scopes": ["building-materials"],
+      "editorial_gate": "Construction-industry news publication with a professional editorial staff",
+      "notes": "Sometimes Cloudflare-protected. Skip if the article body cannot be retrieved and verified."
+    },
+    {
+      "domain": "trenchlesstechnology.com",
+      "outlet": "Trenchless Technology",
+      "scopes": ["building-materials"],
+      "editorial_gate": "Edited trade publication serving the trenchless construction market",
+      "notes": "Sometimes Cloudflare-protected. Skip if the article body cannot be retrieved and verified."
+    },
+    {
+      "domain": "ogj.com",
+      "outlet": "Oil & Gas Journal",
+      "scopes": ["oil-gas-news", "oilfield-equipment"],
+      "editorial_gate": "Long-running oil and gas trade journal with editorial staff",
+      "notes": "Sometimes Cloudflare-protected. Skip if the article body cannot be retrieved and verified."
+    },
+    {
+      "domain": "worldoil.com",
+      "outlet": "World Oil",
+      "scopes": ["oil-gas-news", "oilfield-equipment"],
+      "editorial_gate": "Gulf Energy Information's upstream oil and gas trade magazine",
+      "notes": "Use only original editorial articles, never vendor content."
+    },
+    {
+      "domain": "drillingcontractor.org",
+      "outlet": "Drilling Contractor",
+      "scopes": ["oil-gas-news", "oilfield-equipment"],
+      "editorial_gate": "Magazine of the International Association of Drilling Contractors, with named editors and staff-reported technical features",
+      "notes": "Full article text is available in the article JSON-LD."
+    },
+    {
+      "domain": "constructionspecifier.com",
+      "outlet": "The Construction Specifier",
+      "scopes": ["building-materials"],
+      "editorial_gate": "Construction-specification trade magazine with an editorial staff",
+      "notes": "Article body is in the .article-content container."
+    },
+    {
+      "domain": "metalarchitecture.com",
+      "outlet": "Metal Architecture",
+      "scopes": ["building-materials"],
+      "editorial_gate": "Architecture and metal-building-products trade magazine with named editors",
+      "notes": "Article body is in the .entry-content container."
+    }
+  ],
+  "freshness": {
+    "oil-gas-news": {
+      "max_age_days": 14,
+      "reason": "A news post must report a current event, not recycled market commentary."
+    },
+    "building-materials": {
+      "max_age_days": null,
+      "guidance": "Prefer sources from the last 24 months. Older sources are allowed only for clearly dated background or attributed historical opinion, and the post must say so."
+    },
+    "oilfield-equipment": {
+      "max_age_days": null,
+      "guidance": "Prefer technical sources from the last three years. Older material is allowed only when it remains the clearest available explanation and is not presented as current news."
+    }
+  },
+  "min_sources": 1,
+  "max_sources": 2,
+  "language": "en",
+  "persona": "An industry observer writing from the perspective of a global equipment and building-materials supplier: practical, procurement-aware, never pretending to be a neutral newspaper.",
+  "claim_rules": [
+    "Every declarative sentence that states a fact, number, name, date, quotation or causal claim must be tied to an exact sentence or paragraph in a saved source.",
+    "Analysis, recommendations and explicitly labelled opinions are allowed, but must not smuggle in new factual claims.",
+    "Prefer one simple factual proposition per citing segment so a reviewer can confirm it with one comparison.",
+    "Quotes must be verbatim and attributed in the draft.",
+    "If a source cannot be fetched and its original words saved, it cannot support a claim."
+  ],
+  "exclusions": [
+    "Press releases, sponsored content, advertorials and vendor case studies",
+    "Association or standards-body marketing pages, unless the article is clearly an editorial piece in a qualifying publication",
+    "Search-result snippets and social posts",
+    "Articles unrelated to the category or to JOYEE's addressable market",
+    "Duplicate stories already covered by a previous JOYEE post"
+  ]
+}

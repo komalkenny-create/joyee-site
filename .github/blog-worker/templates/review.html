@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>初稿审校 · {{PAGE_TITLE}}</title>
+  <style>
+    :root {
+      --ink: #182521;
+      --muted: #68746f;
+      --paper: #f4f2ea;
+      --panel: #fffdf8;
+      --line: #dcdcd2;
+      --green: #0f5b4d;
+      --green-soft: #e3f1ec;
+      --amber: #b76321;
+      --amber-soft: #fff1d6;
+      --red: #a2392b;
+      --red-soft: #fbe6e1;
+      --shadow: 0 18px 50px rgba(24, 37, 33, .08);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 88% 5%, rgba(15, 91, 77, .08), transparent 32rem),
+        linear-gradient(180deg, #efede4 0, var(--paper) 38rem);
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--green); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 15px clamp(18px, 3vw, 46px);
+      background: rgba(244, 242, 234, .92);
+      border-bottom: 1px solid rgba(24, 37, 33, .12);
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; letter-spacing: .04em; white-space: nowrap; }
+    .brand strong { font-family: Georgia, "Times New Roman", serif; font-size: 24px; letter-spacing: .12em; }
+    .brand span { color: var(--muted); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; color: var(--muted); background: rgba(255, 253, 248, .7);
+      white-space: nowrap;
+    }
+    .pill.test { border-color: #e2be80; color: #85501e; background: #fff5e2; }
+    .pill.published { border-color: #9fc8bb; color: var(--green); background: var(--green-soft); }
+    .pill.cloud { border-color: #b8c9dc; color: #365a7e; background: #eef5fb; }
+    .cloud-hint {
+      max-width: 760px; color: #e5d6b5; font-size: 12px; line-height: 1.5; text-align: right;
+    }
+
+    .page { max-width: 1680px; margin: 0 auto; padding: 32px clamp(18px, 3vw, 46px) 130px; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 34px; align-items: start; margin-bottom: 26px; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    h1 {
+      margin: 10px 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 3.1vw, 47px);
+      font-weight: 500; line-height: 1.14; letter-spacing: -.02em;
+      max-width: 980px;
+    }
+    .excerpt { margin: 0; color: #505c56; max-width: 840px; font-size: 16px; line-height: 1.7; }
+    .intro-side { border-left: 2px solid var(--green); padding: 2px 0 2px 20px; color: var(--muted); font-size: 13px; }
+    .intro-side strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 3px; }
+    .progress { margin-top: 22px; }
+    .progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 7px; font-size: 13px; color: var(--muted); }
+    .progress-row strong { color: var(--ink); font-size: 15px; }
+    .progress-track { height: 8px; border-radius: 99px; background: #dbd9cf; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #0f5b4d, #3f8d7d); transition: width .25s ease; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 24px; align-items: start; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(24, 37, 33, .12);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 18px 26px; border-bottom: 1px solid var(--line); background: rgba(244, 242, 234, .5);
+    }
+    .panel-head h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 500; }
+    .panel-head span { color: var(--muted); font-size: 12px; }
+    .draft-body { padding: 12px 30px 34px; }
+    .draft-body h3 {
+      margin: 34px 0 12px; font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px; font-weight: 500; line-height: 1.28;
+    }
+    .draft-body h3:first-child { margin-top: 20px; }
+    .draft-body p { margin: 0 0 17px; }
+    .draft-body ul { margin: 0 0 18px; padding-left: 24px; }
+    .draft-body li { margin: 7px 0; }
+    .claim {
+      display: inline; border: 0; border-radius: 4px; padding: 2px 3px; margin: 0 -3px;
+      color: inherit; background: var(--amber-soft);
+      cursor: pointer; text-align: left; line-height: inherit;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone;
+      transition: background .15s, box-shadow .15s;
+    }
+    .claim:hover { background: #ffe6b7; }
+    .claim.checked { background: var(--green-soft); }
+    .claim.selected { box-shadow: 0 0 0 2px var(--green); background: #d7ede5; }
+    .claim .tag {
+      display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px;
+      background: rgba(24, 37, 33, .07); color: #53615b; font-size: 10px;
+      font-family: Consolas, "SFMono-Regular", monospace; letter-spacing: -.02em;
+      vertical-align: 1px; white-space: nowrap;
+    }
+    .claim.checked .tag { color: var(--green); background: rgba(15, 91, 77, .1); }
+    .cta-link { color: var(--green); font-weight: 600; }
+
+    .source-panel { position: sticky; top: 86px; max-height: calc(100vh - 116px); display: flex; flex-direction: column; }
+    .source-scroll { overflow: auto; padding: 24px 26px 26px; scrollbar-color: #c9cec5 transparent; scrollbar-width: thin; }
+    .claim-position { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .claim-position strong { font-family: Consolas, "SFMono-Regular", monospace; font-size: 13px; letter-spacing: .04em; }
+    .move-buttons { display: flex; gap: 7px; }
+    .icon-btn {
+      width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px;
+      background: #fff; color: var(--ink); line-height: 1; font-size: 17px;
+    }
+    .icon-btn:hover { border-color: #9db2aa; background: #f7faf8; }
+    .icon-btn:disabled { opacity: .35; cursor: default; }
+    .source-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 18px; }
+    .source-kicker { color: var(--amber); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .source-title { margin: 7px 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; line-height: 1.35; }
+    .source-meta { color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .source-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 12px; text-decoration: none; font-weight: 600; }
+    .source-link:hover { text-decoration: underline; }
+    .quote-label { margin: 20px 0 7px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .source-quote {
+      position: relative; margin: 0 0 16px; padding: 15px 17px;
+      border-left: 3px solid var(--amber); background: #fff5df;
+      font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.65;
+    }
+    .source-paragraph {
+      margin: 0; padding: 15px 17px; border: 1px dashed #d6d4ca; border-radius: 8px;
+      color: #4c5852; background: #fbfaf4; font-size: 13.5px; line-height: 1.75;
+    }
+    .source-paragraph mark { background: #ffe19d; color: inherit; padding: 1px 2px; border-radius: 2px; }
+    .source-paragraph-label { margin-bottom: 6px; color: var(--muted); font-size: 11px; }
+    .review-note {
+      margin: 15px 0 0; padding: 12px 14px; border-radius: 8px;
+      background: #f1f5f2; color: #4e5b55; font-size: 12.5px; line-height: 1.65;
+    }
+    .review-note strong { color: var(--ink); }
+    .evidence-badge {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+      background: #ece8dd; color: #6b6253; font-size: 10px; vertical-align: 2px;
+    }
+    .verify-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn {
+      border: 1px solid transparent; border-radius: 9px; padding: 9px 14px;
+      font-weight: 650; font-size: 13px; transition: transform .1s, background .15s, border-color .15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #0b473d; }
+    .btn-ok { background: var(--green-soft); color: var(--green); border-color: #a6d0c4; }
+    .btn-ok:hover { background: #d0e9e1; }
+    .btn-ok.is-on { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-secondary { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-secondary:hover { border-color: #a7b6ae; }
+    .btn-danger { background: transparent; border-color: #e2bcb2; color: var(--red); }
+    .btn-danger:hover { background: var(--red-soft); }
+    .btn-danger.is-on { background: var(--red-soft); border-color: #d79c8d; }
+
+    .issue-box { display: none; margin-top: 12px; }
+    .issue-box.open { display: block; }
+    .issue-box label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .issue-box textarea {
+      width: 100%; min-height: 72px; resize: vertical;
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+      background: #fff; color: var(--ink); line-height: 1.5;
+    }
+    .issue-box textarea:focus { outline: 2px solid rgba(15, 91, 77, .25); border-color: #8bb2a6; }
+
+    .actionbar {
+      position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 14px clamp(18px, 3vw, 46px);
+      background: rgba(24, 37, 33, .96); color: #f5f2e9;
+      box-shadow: 0 -10px 30px rgba(0,0,0,.13);
+      backdrop-filter: blur(10px);
+    }
+    .actionbar .status { min-width: 0; font-size: 13px; color: #cbd4cf; }
+    .actionbar .status strong { color: #fff; }
+    .actionbar .actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .reviewer {
+      width: 138px; border: 1px solid rgba(255,255,255,.2); border-radius: 8px;
+      padding: 8px 10px; background: rgba(255,255,255,.08); color: #fff; font-size: 12px;
+    }
+    .reviewer::placeholder { color: #b2bfb8; }
+    .actionbar .btn-primary { background: #d8a55d; color: #1c271f; }
+    .actionbar .btn-primary:hover:not(:disabled) { background: #e5b56f; }
+    .actionbar .btn-secondary { background: transparent; color: #f3f0e6; border-color: rgba(255,255,255,.25); }
+    .actionbar .btn-secondary:hover { background: rgba(255,255,255,.1); }
+    .actionbar .btn-danger { color: #f3c3b4; border-color: rgba(243, 195, 180, .35); }
+    .toast {
+      position: fixed; z-index: 50; left: 50%; bottom: 88px; transform: translateX(-50%) translateY(12px);
+      padding: 11px 18px; border-radius: 10px; background: #fff; color: var(--ink);
+      box-shadow: 0 12px 38px rgba(0,0,0,.18); font-size: 13px; opacity: 0;
+      pointer-events: none; transition: opacity .2s, transform .2s; max-width: min(720px, calc(100vw - 36px));
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--red-soft); color: #6e261c; }
+    .empty { color: var(--muted); padding: 26px; }
+
+    @media (max-width: 1100px) {
+      .intro { grid-template-columns: 1fr; gap: 18px; }
+      .intro-side { border-left: 0; border-top: 1px solid var(--line); padding: 15px 0 0; }
+      .workspace { grid-template-columns: 1fr; }
+      .source-panel { position: static; max-height: none; }
+    }
+    @media (max-width: 720px) {
+      .brand span, .topbar .pill:not(.test):not(.published) { display: none; }
+      .topbar { padding: 12px 16px; }
+      .page { padding: 22px 14px 150px; }
+      .draft-body { padding: 8px 18px 26px; }
+      .source-scroll { padding: 18px; }
+      .panel-head { padding: 15px 18px; }
+      .actionbar { align-items: stretch; flex-direction: column; padding: 12px 14px; gap: 9px; }
+      .actionbar .status { font-size: 12px; }
+      .actionbar .actions { justify-content: flex-end; flex-wrap: wrap; }
+      .reviewer { width: 120px; margin-right: auto; }
+    }
+    @media print {
+      .topbar, .actionbar, .verify-row, .issue-box, .toast { display: none !important; }
+      body { background: #fff; }
+      .page { padding: 0; max-width: none; }
+      .workspace { grid-template-columns: 1fr 1fr; }
+      .panel { box-shadow: none; break-inside: avoid; }
+      .source-panel { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><strong>JOYEE</strong><span>编辑审校台</span></div>
+    <div class="topbar-right">
+      <span class="pill" id="categoryPill"></span>
+      <span class="pill test" id="testPill" hidden>测试篇</span>
+      <span class="pill cloud" id="cloudPill" hidden>云端 PR</span>
+      <span class="pill published" id="publishedPill" hidden>已发布</span>
+    </div>
+  </div>
+
+  <div class="page">
+    <section class="intro">
+      <div>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="title"></h1>
+        <p class="excerpt" id="excerpt"></p>
+        <div class="progress">
+          <div class="progress-row"><span>逐句核对进度</span><strong id="progressText">0 / 0</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+      <aside class="intro-side" id="introSide"></aside>
+    </section>
+
+    <main class="workspace">
+      <section class="panel draft-panel">
+        <div class="panel-head">
+          <h2>初稿</h2>
+          <span>点击高亮句，右侧核对原文</span>
+        </div>
+        <div class="draft-body" id="draft"></div>
+      </section>
+
+      <aside class="panel source-panel" aria-label="原文核对">
+        <div class="panel-head">
+          <h2>原文核对</h2>
+          <span id="sourceHint">逐句比对</span>
+        </div>
+        <div class="source-scroll" id="sourcePanel"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="actionbar" id="actionbar">
+    <div class="status" id="actionStatus"></div>
+    <div class="actions">
+      <span class="cloud-hint" id="cloudHint" hidden></span>
+      <button class="btn btn-primary" id="copySummaryBtn" type="button" hidden>复制核对摘要</button>
+      <input class="reviewer" id="reviewer" type="text" placeholder="审核人（可选）" autocomplete="name">
+      <button class="btn btn-secondary" id="returnBtn" type="button">退回修改</button>
+      <button class="btn btn-primary" id="approveBtn" type="button">全部核对后发布</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script id="post-data" type="application/json">{{POST_DATA}}</script>
+
+  <script>
+    const DATA = JSON.parse(document.getElementById('post-data').textContent);
+    const CLOUD_MODE = DATA.mode === 'cloud';
+    const isHttp = !CLOUD_MODE && location.protocol.startsWith('http');
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value = '') => String(value)
+      .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+    let state = {
+      checked: new Set(DATA.reviewState?.checked ?? []),
+      issues: { ...(DATA.reviewState?.issues ?? {}) },
+      decision: DATA.reviewState?.decision ?? null,
+      reviewer: DATA.reviewState?.reviewer ?? '',
+    };
+    let published = DATA.published ?? null;
+    let currentClaimId = DATA.claims.find((claim) => !state.checked.has(claim.id))?.id ?? DATA.claims[0]?.id ?? null;
+    let selectedIssueOpen = false;
+
+    const claimById = new Map(DATA.claims.map((claim) => [claim.id, claim]));
+    const claimOrder = DATA.claims.map((claim) => claim.id);
+    const allChecked = () => DATA.claims.length > 0 && DATA.claims.every((claim) => state.checked.has(claim.id));
+    const issueCount = () => Object.keys(state.issues).length;
+
+    function toast(message, isError = false) {
+      const el = $('toast');
+      el.textContent = message;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.className = 'toast'; }, 3600);
+    }
+
+    function setReviewer(value) {
+      state.reviewer = value;
+      DATA.reviewState = { ...(DATA.reviewState ?? {}), reviewer: value };
+      persistLocal();
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(`joyee-review:${DATA.post.id}`, JSON.stringify({
+          checked: [...state.checked], issues: state.issues, decision: state.decision, reviewer: state.reviewer,
+        }));
+      } catch {}
+    }
+
+    function serverUrl(part) {
+      return `/api/post/${encodeURIComponent(DATA.post.id)}${part}`;
+    }
+
+    async function saveState(extra = {}) {
+      persistLocal();
+      if (!isHttp) return true;
+      try {
+        const response = await fetch(serverUrl('/state'), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            checked: [...state.checked],
+            issues: state.issues,
+            reviewer: state.reviewer,
+            ...extra,
+          }),
+        });
+        if (!response.ok) throw new Error(await response.text());
+        return true;
+      } catch (error) {
+        toast(`未能保存审核状态：${error.message}`, true);
+        return false;
+      }
+    }
+
+    async function refreshFromServer() {
+      if (!isHttp) return;
+      try {
+        const response = await fetch(serverUrl(''));
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (payload.reviewState) {
+          state.checked = new Set(payload.reviewState.checked ?? []);
+          state.issues = { ...(payload.reviewState.issues ?? {}) };
+          state.decision = payload.reviewState.decision ?? null;
+          state.reviewer = payload.reviewState.reviewer ?? state.reviewer;
+        }
+        if (payload.published) published = payload.published;
+        DATA.published = published;
+        if (payload.validation) DATA.validation = payload.validation;
+        renderAll();
+      } catch {}
+    }
+
+    function categoryText() {
+      return DATA.categoryLabel || `第 ${DATA.post.cycleCategory} 类`;
+    }
+
+    function renderHeader() {
+      $('categoryPill').textContent = `第 ${DATA.post.cycleCategory} 类 · ${categoryText()}`;
+      $('testPill').hidden = !DATA.post.test;
+      $('cloudPill').hidden = !CLOUD_MODE;
+      $('publishedPill').hidden = !published;
+      $('reviewer').hidden = CLOUD_MODE;
+      $('returnBtn').hidden = CLOUD_MODE;
+      $('approveBtn').hidden = CLOUD_MODE;
+      $('copySummaryBtn').hidden = !CLOUD_MODE;
+      $('cloudHint').hidden = !CLOUD_MODE;
+      $('eyebrow').textContent = CLOUD_MODE
+        ? `EDITORIAL REVIEW · 云端 PR 审校`
+        : `EDITORIAL REVIEW · ${DATA.post.test ? '测试篇' : '常规更新'}`;
+      $('title').textContent = DATA.post.title;
+      $('excerpt').textContent = DATA.post.excerpt;
+      const validation = DATA.validation;
+      $('introSide').innerHTML = `
+        <strong>核对规则</strong>
+        只核对左侧带标注的句子是否确实出自右侧保存的原文段落。无需编辑文章，无需判断观点本身是否同意。<br><br>
+        <strong>本篇数据</strong>
+        类型：${escapeHtml(categoryText())}<br>
+        事实标注：${DATA.claims.length} 处<br>
+        信源：${DATA.sourcesCount} 个<br>
+        校验：${validation?.ok ? '全部引用可在原文段落中定位' : '存在校验提示，请先查看 <code>validation.json</code>'}
+      `;
+      const checkedCount = DATA.claims.filter((claim) => state.checked.has(claim.id)).length;
+      $('progressText').textContent = `${checkedCount} / ${DATA.claims.length}`;
+      $('progressFill').style.width = `${DATA.claims.length ? (checkedCount / DATA.claims.length) * 100 : 0}%`;
+      $('reviewer').value = state.reviewer ?? '';
+      $('reviewer').disabled = false;
+      $('returnBtn').disabled = Boolean(published) || state.decision === 'changes-requested' || issueCount() === 0;
+      $('approveBtn').disabled = Boolean(published) || !allChecked() || issueCount() > 0;
+      $('approveBtn').textContent = published ? '已发布' : '全部核对后发布';
+      $('returnBtn').title = published ? '已上线文章如需修改，请走站点修订流程。' : '';
+      $('returnBtn').textContent = state.decision === 'changes-requested' ? '已退回修改' : '退回修改';
+    }
+
+    function renderClaimText(segment) {
+      const claim = claimById.get(segment.claim);
+      const isChecked = state.checked.has(segment.claim);
+      return `<button type="button" class="claim${isChecked ? ' checked' : ''}${currentClaimId === segment.claim ? ' selected' : ''}" data-claim="${escapeHtml(segment.claim)}">${escapeHtml(segment.text)}<span class="tag">${escapeHtml(claim?.sourceId ?? '')}¶${escapeHtml(claim?.paragraph ?? '')}</span></button>`;
+    }
+
+    function renderDraft() {
+      const html = DATA.article.blocks.map((block) => {
+        if (block.type === 'h3') return `<h3>${escapeHtml(block.text)}</h3>`;
+        if (block.type === 'ul') {
+          return `<ul>${(block.items ?? []).map((item) => `<li>${escapeHtml(typeof item === 'string' ? item : item.text)}</li>`).join('')}</ul>`;
+        }
+        if (block.type === 'p') {
+          const inner = (block.segments ?? []).map((segment) => {
+            if (segment.claim) return renderClaimText(segment);
+            if (segment.href) return `<span class="cta-link">${escapeHtml(segment.text)}</span>`;
+            return escapeHtml(segment.text);
+          }).join('');
+          return `<p>${inner}</p>`;
+        }
+        return '';
+      }).join('');
+      $('draft').innerHTML = html;
+      $('draft').querySelectorAll('[data-claim]').forEach((el) => {
+        el.addEventListener('click', () => {
+          currentClaimId = el.dataset.claim;
+          selectedIssueOpen = false;
+          renderAll();
+          if (window.matchMedia('(max-width: 1100px)').matches) {
+            $('sourcePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    function renderSourcePanel() {
+      const claim = claimById.get(currentClaimId);
+      if (!claim) {
+        $('sourcePanel').innerHTML = '<div class="empty">没有可核对的事实标注。</div>';
+        return;
+      }
+      const source = claim.source ?? {};
+      const paragraph = claim.paragraphText ?? '';
+      const quote = claim.quote ?? '';
+      const quoteAt = paragraph.indexOf(quote);
+      const paragraphHtml = quoteAt >= 0
+        ? `${escapeHtml(paragraph.slice(0, quoteAt))}<mark>${escapeHtml(quote)}</mark>${escapeHtml(paragraph.slice(quoteAt + quote.length))}`
+        : escapeHtml(paragraph);
+      const position = claimOrder.indexOf(claim.id);
+      const isChecked = state.checked.has(claim.id);
+      const hasIssue = Object.prototype.hasOwnProperty.call(state.issues, claim.id);
+      const issue = state.issues[claim.id];
+      const prevDisabled = position <= 0 ? 'disabled' : '';
+      const nextDisabled = position >= claimOrder.length - 1 ? 'disabled' : '';
+      const isPublished = Boolean(published);
+      $('sourcePanel').innerHTML = `
+        <div class="claim-position">
+          <strong>主张 ${position + 1} / ${claimOrder.length}</strong>
+          <div class="move-buttons">
+            <button class="icon-btn" id="prevClaim" type="button" aria-label="上一处" ${prevDisabled}>‹</button>
+            <button class="icon-btn" id="nextClaim" type="button" aria-label="下一处" ${nextDisabled}>›</button>
+          </div>
+        </div>
+        <div class="source-card">
+          <div class="source-kicker">Source ${escapeHtml(claim.sourceId)}¶${escapeHtml(String(claim.paragraph))} · ${escapeHtml(source.kind === 'opinion' ? '观点来源' : '原文核对')}</div>
+          <h3 class="source-title">${escapeHtml(source.title ?? '')}</h3>
+          <div class="source-meta">
+            ${escapeHtml(source.outlet ?? '')} · ${escapeHtml(source.byline ?? '')}<br>
+            ${escapeHtml(source.published ?? '')}
+            ${claim.evidenceType ? `<span class="evidence-badge">${escapeHtml(claim.evidenceType)}</span>` : ''}
+          </div>
+          <a class="source-link" href="${escapeHtml(source.url ?? '#')}" target="_blank" rel="noopener noreferrer">打开原文查看上下文 ↗</a>
+          <div class="quote-label">被引用的原句</div>
+          <blockquote class="source-quote">${escapeHtml(quote)}</blockquote>
+          <div class="source-paragraph-label">该句所在段落（第 ${escapeHtml(String(claim.paragraph))} 段）</div>
+          <p class="source-paragraph">${paragraphHtml}</p>
+        </div>
+        ${claim.note ? `<div class="review-note"><strong>编辑备注：</strong>${escapeHtml(claim.note)}</div>` : ''}
+        <div class="verify-row">
+          <button id="checkBtn" type="button" class="btn btn-ok${isChecked ? ' is-on' : ''}">${isChecked ? '✓ 已核对一致' : (isPublished ? '复核一致' : '核对一致')}</button>
+          <button id="issueBtn" type="button" class="btn btn-danger${hasIssue ? ' is-on' : ''}">${hasIssue ? '已标记不一致' : (isPublished ? '标记复核问题' : '标记不一致')}</button>
+        </div>
+        <div class="issue-box${selectedIssueOpen ? ' open' : ''}" id="issueBox">
+          <label for="issueText">请写明哪一处与原文不符（供编辑修订，可选）</label>
+          <textarea id="issueText" placeholder="例如：原文写的是 30–50%，初稿多加了“平均”二字。">${escapeHtml(issue ?? '')}</textarea>
+        </div>
+      `;
+      $('prevClaim').addEventListener('click', () => moveClaim(-1));
+      $('nextClaim').addEventListener('click', () => moveClaim(1));
+      $('checkBtn').addEventListener('click', toggleChecked);
+      $('issueBtn').addEventListener('click', async () => {
+        selectedIssueOpen = !selectedIssueOpen;
+        if (selectedIssueOpen && !state.issues[claim.id]) state.issues[claim.id] = '';
+        persistLocal();
+        await saveState();
+        renderAll();
+      });
+      $('issueText').addEventListener('input', async (event) => {
+        state.issues[claim.id] = event.target.value;
+        persistLocal();
+        renderHeader();
+        renderActionbar();
+        await debouncedSave();
+      });
+    }
+
+    let saveTimer = null;
+    function debouncedSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveState(), 450);
+    }
+
+    function renderActionbar() {
+      const checkedCount = DATA.claims.filter((claim) => state.checked.has(claim.id)).length;
+      const issues = issueCount();
+      let status = `已核对 <strong>${checkedCount}</strong> / ${DATA.claims.length} 处`;
+      if (issues) status += ` · <strong>${issues}</strong> 处标记不一致`;
+      if (published) status += ` · 已上线`;
+      else if (DATA.post.test) status += ` · 测试篇`;
+      if (DATA.validation && !DATA.validation.ok) status = '引用校验存在错误，请先修复后再合并';
+      $('actionStatus').innerHTML = status;
+      if (CLOUD_MODE) {
+        const hint = issues
+          ? `有 ${issues} 处标记不一致。请不要合并 PR，并把问题留在 PR 或退回给编辑。`
+          : allChecked()
+            ? `全部 ${DATA.claims.length} 处已核对。请回到 GitHub，将此 PR 标为 Ready for review 并合并；合并即上线。`
+            : '核对完成后，请回到 GitHub 将此 PR 标为 Ready for review 并合并；合并即上线。本页不会自动发布。';
+        $('cloudHint').textContent = hint;
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderDraft();
+      renderSourcePanel();
+      renderActionbar();
+    }
+
+    async function toggleChecked() {
+      if (!currentClaimId || published) return;
+      if (state.checked.has(currentClaimId)) state.checked.delete(currentClaimId);
+      else state.checked.add(currentClaimId);
+      if (state.checked.has(currentClaimId)) delete state.issues[currentClaimId];
+      persistLocal();
+      await saveState();
+      // Move to the next unchecked claim, which makes the review a queue rather
+      // than a hunt through the draft.
+      if (state.checked.has(currentClaimId)) {
+        const next = claimOrder.find((id) => !state.checked.has(id));
+        if (next) currentClaimId = next;
+      }
+      selectedIssueOpen = false;
+      renderAll();
+    }
+
+    function moveClaim(delta) {
+      const index = claimOrder.indexOf(currentClaimId);
+      const next = claimOrder[index + delta];
+      if (!next) return;
+      currentClaimId = next;
+      selectedIssueOpen = Boolean(state.issues[next]);
+      renderAll();
+    }
+
+    async function approve() {
+      if (!allChecked()) return toast('还有未核对的标注句。', true);
+      if (issueCount()) return toast('请先处理标记为不一致的句子。', true);
+      if (!isHttp) return toast('请通过本地审校服务打开此页面，才能发布。', true);
+      $('approveBtn').disabled = true;
+      $('approveBtn').textContent = '正在发布…';
+      await saveState();
+      try {
+        const response = await fetch(serverUrl('/approve'), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ reviewer: state.reviewer }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `发布失败（${response.status}）`);
+        published = payload.published ?? payload;
+        DATA.published = published;
+        toast('审核通过，文章已发布。');
+        renderAll();
+      } catch (error) {
+        toast(`发布失败：${error.message}`, true);
+        renderHeader();
+      }
+    }
+
+    async function returnForChanges() {
+      if (!isHttp) return toast('请通过本地审校服务打开此页面，才能保存审核结论。', true);
+      const reason = Object.entries(state.issues).filter(([, value]) => value).map(([id, value]) => `${id}: ${value}`).join('\n');
+      if (!Object.keys(state.issues).length) return toast('请先在至少一处标注上点击“标记不一致”。', true);
+      state.decision = 'changes-requested';
+      await saveState({ decision: 'changes-requested', reason });
+      toast('已记录退回意见。');
+      renderAll();
+    }
+
+    async function copySummary() {
+      const claims = DATA.claims.map((claim) => claim.id);
+      const summary = {
+        postId: DATA.post.id,
+        title: DATA.post.title,
+        checked: claims.filter((id) => state.checked.has(id)).length,
+        total: claims.length,
+        unchecked: claims.filter((id) => !state.checked.has(id)),
+        issues: state.issues,
+        instruction: 'Reviewer: confirm this summary before marking the GitHub PR ready and merging.',
+      };
+      const text = JSON.stringify(summary, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('核对摘要已复制，可粘贴到 PR 评论。');
+      } catch {
+        toast('浏览器未允许复制，请手动记录核对进度后回到 PR。', true);
+      }
+    }
+
+    function hydrateFromData() {
+      $('categoryPill').textContent = '';
+      const stored = (() => {
+        try { return JSON.parse(localStorage.getItem(`joyee-review:${DATA.post.id}`)); } catch { return null; }
+      })();
+      if (stored && !isHttp && !DATA.reviewState) {
+        state.checked = new Set(stored.checked ?? []);
+        state.issues = stored.issues ?? {};
+        state.decision = stored.decision ?? null;
+        state.reviewer = stored.reviewer ?? '';
+      } else if (stored && !isHttp && DATA.reviewState) {
+        // A generated review file may already contain server state. Merge local
+        // checks without dropping recorded decisions.
+        if (!state.checked.size) state.checked = new Set(stored.checked ?? []);
+      }
+      $('reviewer').value = state.reviewer ?? '';
+    }
+
+    $('reviewer').addEventListener('input', (event) => {
+      setReviewer(event.target.value);
+      debouncedSave();
+    });
+    $('approveBtn').addEventListener('click', approve);
+    $('returnBtn').addEventListener('click', returnForChanges);
+    $('copySummaryBtn').addEventListener('click', copySummary);
+
+    hydrateFromData();
+    renderAll();
+    refreshFromServer();
+  </script>
+</body>
+</html>

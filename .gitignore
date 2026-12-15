@@ -1,0 +1,4 @@
+.blog-run/
+.cache/
+.github/blog-worker/posts/
+node_modules/

@@ -1,0 +1,136 @@
+{
+  "timeZone": "Asia/Shanghai",
+  "cycleAnchor": {
+    "date": "2026-12-19",
+    "category": 2
+  },
+  "siteOrigin": "https://joyeequip.com",
+  "author": "Kenny Lee",
+  "siteCategories": {
+    "1": "Building Materials",
+    "2": "Oil & Gas",
+    "3": "Oilfield Equipment"
+  },
+  "limits": {
+    "wordMin": 500,
+    "wordMax": 1050,
+    "claimMin": 6,
+    "claimMax": 22,
+    "candidateLimit": 30,
+    "paragraphsInPrompt": 120,
+    "repairAttempts": 2,
+    "maxTokens": 25000
+  },
+  "discovery": {
+    "1": {
+      "maxAgeDays": 730,
+      "feeds": [
+        "plastics-news",
+        "construction-specifier-features",
+        "metal-architecture-features",
+        "metal-architecture-articles"
+      ],
+      "include": [
+        "pipe", "hdpe", "pex", "pvc", "cpvc", "polyethylene", "polypropylene",
+        "pp film", "film", "membrane", "window", "glazing", "profile", "siding",
+        "deck", "cladding", "conduit", "culvert", "drainage", "sewer", "water",
+        "infrastructure", "construction", "building", "ceiling", "panel",
+        "galvanized", "steel pipe", "aluminum", "aluminium", "trenchless",
+        "corrugated", "irrigation", "coating", "coatings", "metal wall", "roofing",
+        "insulated", "metal ceiling", "building envelope", "facade", "façade"
+      ],
+      "exclude": [
+        "obituary", "dies", "named", "appointed", "hires", "promotes", "award",
+        "personnel", "merger tracker", "earnings", "quarterly results"
+      ]
+    },
+    "2": {
+      "maxAgeDays": 14,
+      "feeds": ["jpt-latest", "drilling-contractor-latest"],
+      "include": [],
+      "exclude": [
+        "obituary", "named", "appointed", "hires", "promotes", "personnel",
+        "earnings", "quarterly results"
+      ]
+    },
+    "3": {
+      "maxAgeDays": 730,
+      "feeds": ["drilling-contractor-features"],
+      "jptTopics": [
+        "coiled-tubing",
+        "artificial-lift",
+        "well-intervention",
+        "drilling-automation",
+        "sand-management-control",
+        "separation-treating"
+      ],
+      "include": [
+        "coiled tubing", "top drive", "gate valve", "valve", "solids control",
+        "shale shaker", "mud pump", "drill pipe", "drillpipe", "tubular",
+        "rotary steerable", "managed pressure", "artificial lift", "esp",
+        "separator", "degasser", "sand", "drilling automation", "bop",
+        "blowout preventer", "wellhead", "pump", "liner", "completion",
+        "downhole", "drill bit", "motor", "rig equipment", "hook", "swivel",
+        "rheometer", "gravel", "drilling", "rss"
+      ],
+      "exclude": [
+        "obituary", "named", "appointed", "hires", "promotes", "personnel",
+        "earnings", "quarterly results", "white paper", "webinar", "podcast"
+      ]
+    }
+  },
+  "images": {
+    "1": {
+      "default": {
+        "image": "assets/img/blog/JOYEE_INTERNATIONAL_blog_04.jpg",
+        "alt": "Construction site"
+      },
+      "rules": [
+        { "match": "hdpe|high-density polyethylene|polyethylene pipe", "image": "assets/img/products/product_HDPE_pipe_04.jpg", "alt": "Stacked black HDPE pipes" },
+        { "match": "pp film|polypropylene film|construction plywood|film", "image": "assets/img/blog/JOYEE_INTERNATIONAL_blog_16.jpg", "alt": "Plastic film for construction applications" },
+        { "match": "aluminum window|aluminium window|window profile|windows", "image": "assets/img/product_Aluminum_alloy_windows.jpg", "alt": "Aluminum alloy window" },
+        { "match": "ceiling|coil|coating|metal wall|metal panel|cladding|insulated|roofing", "image": "assets/img/product_Aluminum_Alloy_Ceiling.jpg", "alt": "Metal ceiling and panel systems" },
+        { "match": "galvanized|steel pipe", "image": "assets/img/product_Galvanized_steel_pipe.jpg", "alt": "Galvanized steel pipe" },
+        { "match": "pex|pvc pipe|pvc profile|pipe", "image": "assets/img/blog/JOYEE_INTERNATIONAL_blog_04.jpg", "alt": "Construction site" }
+      ]
+    },
+    "2": {
+      "default": {
+        "image": "assets/img/blog/JOYEE_INTERNATIONAL_blog_05.jpg",
+        "alt": "Global oil and gas industry"
+      },
+      "rules": [
+        { "match": "drilling|rig|offshore", "image": "assets/img/blog/JOYEE_INTERNATIONAL_blog_05.jpg", "alt": "Offshore oil and gas operations" }
+      ]
+    },
+    "3": {
+      "default": {
+        "image": "assets/img/blog/b_08.jpg",
+        "alt": "Oilfield equipment on display"
+      },
+      "rules": [
+        { "match": "coiled tubing", "image": "assets/img/product_Coiled_tubing.jpg", "alt": "Coiled tubing" },
+        { "match": "top drive", "image": "assets/img/product_Top_Drive.jpg", "alt": "Top drive system" },
+        { "match": "gate valve", "image": "assets/img/product_Gate_valves.jpg", "alt": "Gate valve" },
+        { "match": "solids control|shale shaker", "image": "assets/img/product_Solids_Control_Equipment.jpg", "alt": "Solids control equipment" }
+      ]
+    }
+  },
+  "cta": {
+    "1": {
+      "lead": "If you are evaluating this material for an upcoming project, JOYEE International can help translate the requirement into a sourcing specification and a quotation. ",
+      "link": "Contact our building-materials team",
+      "href": "../contact.html"
+    },
+    "2": {
+      "lead": "If your team is planning around this development, JOYEE International can help review the equipment and supply implications. ",
+      "link": "Contact our oilfield-equipment team",
+      "href": "../contact.html"
+    },
+    "3": {
+      "lead": "If you are specifying equipment for an upcoming project, JOYEE International can help match the application to a sourcing specification and a quotation. ",
+      "link": "Contact our oilfield-equipment team",
+      "href": "../contact.html"
+    }
+  }
+}

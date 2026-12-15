@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "cycle": [
+    {
+      "number": 1,
+      "slug": "building-materials",
+      "label": "专业建材科普",
+      "prompt": "Explain one professional building material in JOYEE's portfolio, grounded in the service conditions where it is selected."
+    },
+    {
+      "number": 2,
+      "slug": "oil-gas-news",
+      "label": "石油领域新闻",
+      "prompt": "Report and interpret one recent, relevant oil and gas industry news event."
+    },
+    {
+      "number": 3,
+      "slug": "oilfield-equipment",
+      "label": "石油相关设备科普",
+      "prompt": "Explain one oilfield-related equipment item in JOYEE's portfolio, grounded in how it is applied."
+    }
+  ]
+}
