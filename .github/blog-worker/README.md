@@ -43,7 +43,7 @@
 - 类别按日期决定，不依赖可变状态：锚点 `2026-12-19 = 2`，每 7 天在 2、3、1 之间轮换。
 - 站点文件 ID 采用日期：`blog-details-YYYYMMDD.html`，避免周末并发时抢占序号。
 - 同一日期已经存在文章页时，worker 会拒绝覆盖。需要重做某天时，请先关闭并删除对应的 PR/分支，再触发。
-- 旧的本机 `joyee-blog-studio` 流程保留作人工备用；云端上线并验证后，应停用本机定时提醒，避免同一周六产生两篇。
+- 旧的本机 `joyee-blog-studio` 流程保留作人工备用；云端上线并验证后，本机 DSH 定时提醒已停用，避免同一周六产生两篇。
 
 ## 信源
 
@@ -64,6 +64,8 @@
 - JPT 的 coiled-tubing、artificial-lift、well-intervention、drilling-automation、sand-management-control、separation-treating 栏目页（排除 member-only / restricted 文章）
 
 这些媒体都要求在 `config/source-policy.json` 中登记编辑门槛。默认每篇用一篇主信源，以便每个事实都能清晰回溯；后续需要多来源时，可以在 worker 里扩展为多个 `S*`。
+
+GitHub runner 访问 Plastics News RSS 可能返回 403；worker 会记录该 feed 失败并继续使用其他合格信源，不会因为一个 feed 被拦截而让整个类别失败。
 
 ## 模型
 
