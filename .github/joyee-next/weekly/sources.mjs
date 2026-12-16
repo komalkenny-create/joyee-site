@@ -9,8 +9,9 @@ const feeds = [
 ];
 export const day = t => new Date(+t+28800000).toISOString().slice(0,10);
 export const saturday = (t=Date.now()) => new Date(day(t)).getUTCDay()===6;
-export function windowFor(date) {
+export function windowFor(date, edition) {
  const end=Date.parse(date+'T00:00:00+08:00');
+ if(edition==='extra')return {start:day(end-6*86400000),end:date};
  return {start:day(end-7*86400000),end:day(end-1)};
 }
 const clean = s=>s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&#(\d{1,6});/g,(_,n)=>String.fromCodePoint(+n)).replace(/&amp;/g,'&').replace(/&(?:nbsp|ensp|emsp);/g,' ').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\s+/g,' ').trim();

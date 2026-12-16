@@ -5,12 +5,15 @@ assert(!saturday(Date.parse("2026-12-18T15:59:59Z")));
 assert(saturday(Date.parse("2026-12-18T16:00:00Z")));
 assert(!saturday(Date.parse("2026-12-19T16:00:00Z")));
 assert.deepEqual(windowFor("2026-12-19"),{start:"2026-12-12",end:"2026-12-18"});
+assert.deepEqual(windowFor("2026-12-16","extra"),{start:"2026-12-10",end:"2026-12-16"});
 const text="Testing only. A published measurement and a corresponding time period of 12 months.";
 const sources=Array.from({length:6},(_,id)=>({id,text,date:"2026-12-13",url:"https://example.org/"+id,title:"Example",publisher:"test"+id}));
 const fixture={en:{title:"Test",summary:"test weekly",view:"test only"},zh:{title:"测试",summary:"测试材料",view:"测试观点"},
  stories:sources.map(({id})=>({id,evidence:text,topic:id%2?"materials":"policy",en:{title:"Test",fact:"test text ".repeat(100),advice:"test only"},zh:{title:"测试",fact:"测试材料",advice:"测试建议"}}))};
 const verify=()=>finalize(fixture,sources,"2026-12-19");
 assert.equal(verify().issue.stories.length,6);
+assert.equal(finalize(fixture,sources,"2026-12-16","extra").issue.edition,"extra");
+assert.throws(()=>finalize(fixture,sources,"2026-12-16"),/Invalid issue date/);
 sources[0].date="2026-12-11";
 assert.throws(verify);
 sources[0].date="2026-12-12";

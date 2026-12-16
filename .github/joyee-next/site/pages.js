@@ -96,7 +96,7 @@ function renderWeekly(){
  document.title=title+" · JOYEE";
  const mast=node("div","","news-mast");
  const wrap=node("div","","wrap");
- wrap.append(node("p",zh("JOYEE Insights   /   Saturday edition","采购观察   /   每周六更新"),"eyebrow"),node("h1",title),
+ wrap.append(node("p",zh("JOYEE Insights   /   Updated Saturdays","采购观察   /   每周六更新"),"eyebrow"),node("h1",title),
  node("p",zh("What changed in China’s supply chains this week, and what to ask before your next order.","本周中国供应链发生了哪些变化？下单前，哪些问题值得再向工厂确认？"),"deck"));
  mast.append(wrap);
  sub.append(mast);
@@ -119,10 +119,11 @@ function renderWeekly(){
    });
  } else {
    const intro=issue[lang];
-   left.append(node("p",issue.date+"   /   "+(lang==="en"?issue.minutes+" min read":"约 "+issue.minutes+" 分钟阅读"),"meta"),node("h2",intro.title),node("p",intro.summary,"deck"));
+   const editionLabel=issue.edition==="extra"?zh("Extra edition","增刊")+"   /   ":"";
+   left.append(node("p",editionLabel+issue.date+"   /   "+zh(issue.minutes+" min read","约 "+issue.minutes+" 分钟阅读"),"meta"),node("h2",intro.title),node("p",intro.summary,"deck"));
    const metrics=node("div","","numbers");
    issue.stories.filter(x=>x.metric).slice(0,3).forEach(x=>{
-     const cell=node("div");cell.append(node("strong",x.metric.value),node("p",x.metric[lang]),sourceLink(x.source));metrics.append(cell);
+     const cell=node("div");cell.append(node("strong",x.metric.display?.[lang]||x.metric.value),node("p",x.metric[lang]),sourceLink(x.source));metrics.append(cell);
    });
    if(metrics.childElementCount)left.append(metrics);
    for(const story of issue.stories){
@@ -148,7 +149,8 @@ function renderWeekly(){
      links.replaceChildren();
      for(const e of editions.filter(e=>e.date.startsWith(month.value)&&(!topic.value||e.stories.some(x=>x.topic===topic.value)))){
        const link=linkTo("","insights","",e.date);
-       link.append(node("small",e.date),node("span",e[lang].title));links.append(link);
+       const editionLabel=e.edition==="extra"?" · "+zh("Extra edition","增刊"):"";
+       link.append(node("small",e.date+editionLabel),node("span",e[lang].title));links.append(link);
      }
      if(!links.childElementCount)links.textContent=zh("No matching issues.","没有符合条件的周报。");
    }

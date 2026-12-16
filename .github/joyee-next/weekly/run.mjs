@@ -19,8 +19,11 @@ function totals(issue){
  return count;
 }
 export function validate(issue){
- assert(/^\d{4}-\d\d-\d\d$/.test(issue.date)&&saturday(Date.parse(issue.date)),'Invalid issue date');
- const {start,end}=windowFor(issue.date);
+ const extra=issue.edition==='extra';
+ const stamp=Date.parse(issue.date);
+ assert(/^\d{4}-\d\d-\d\d$/.test(issue.date)&&Number.isFinite(stamp)&&day(stamp)===issue.date
+   &&(extra||saturday(stamp)),'Invalid issue date');
+ const {start,end}=windowFor(issue.date,issue.edition);
  const items=issue.stories;
  assert(items.length>=5&&items.length<=8,'Need 5 to 8 items');
  assert(new Set(items.map(x=>x.source.url)).size===items.length,'Repeated source');
@@ -41,7 +44,7 @@ export function validate(issue){
  }
  return totals(issue);
 }
-export function finalize(draft,sources,date){
+export function finalize(draft,sources,date,edition){
  const evidence=[];
  const storyIds=new Set();
  const stories=draft.stories.map(x=>{
@@ -58,7 +61,7 @@ export function finalize(draft,sources,date){
   for(const l of langs)for(const n of numbers(x[l].fact))assert(existing.has(n),'Unverified number '+n+' in story '+id);
   return {source,topic:x.topic,metric:x.metric||null,en:x.en,zh:x.zh};
  });
- const issue={date,en:draft.en,zh:draft.zh,stories};
+ const issue={date,...(edition?{edition}:{}),en:draft.en,zh:draft.zh,stories};
  const count=validate(issue);
  issue.minutes=Math.ceil(count/220);
  return {issue,evidence,count};
@@ -84,7 +87,7 @@ async function generate(){
  authorized();
  const previous=await getArchive();
  assert(!previous.some(e=>e.date===today),'Issue already archived');
- const candidates=await collect(today,previous.flatMap(e=>e.stories.map(x=>x.source.url)));
+ const candidates=await collect(today,previous.filter(e=>e.edition!=='extra').flatMap(e=>e.stories.map(x=>x.source.url)));
  assert(candidates.length>=5&&new Set(candidates.map(x=>x.publisher)).size>=3,'Not enough dated sources for review');
  let feedback=[],draft;
  for(let attempt=0;attempt<3;attempt++){
