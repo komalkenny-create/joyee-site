@@ -1,0 +1,95 @@
+name: JOYEE Saturday sourcing weekly
+on:
+  schedule:
+    - cron: '17 1 * * 6'
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [check, retry-saturday, approve]
+        default: check
+        required: true
+      review_run:
+        description: Generation run ID for approval
+        type: string
+      review_sha:
+        description: SHA-256 of the approved issue from the generation summary
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: joyee-weekly-review
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'check'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node .github/joyee-next/weekly/test.mjs
+  write:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.operation == 'retry-saturday')
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check Saturday in China
+        run: test "$(TZ=Asia/Shanghai date +%u)" = 6
+      - name: Collect, draft and verify
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: node .github/joyee-next/weekly/run.mjs generate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: weekly-review
+          path: .github/joyee-next/review/
+          retention-days: 60
+          if-no-files-found: error
+          overwrite: true
+  approve:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'approve'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      REVIEW_RUN: ${{ inputs.review_run }}
+      REVIEW_SHA: ${{ inputs.review_sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the source run and download the reviewed edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$REVIEW_RUN" =~ ^[0-9]+$ && "$REVIEW_SHA" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REVIEW_RUN" | jq -e '.path==".github/workflows/joyee-insights.yml" and .conclusion=="success" and .head_branch=="main"'
+          gh run download "$REVIEW_RUN" --name weekly-review --dir .github/joyee-next/review
+      - name: Add approved issue to preview archive
+        run: |
+          node .github/joyee-next/weekly/run.mjs approve
+          node .github/joyee-next/build.mjs
+      - name: Record the approved issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .github/joyee-next/site/insights/issues.js
+          git commit -m "Archive approved JOYEE weekly edition from run $REVIEW_RUN"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: approved-preview
+          path: .github/joyee-next/JOYEE-preview.html
+          if-no-files-found: error
+          retention-days: 60

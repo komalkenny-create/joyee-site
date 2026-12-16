@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {saturday,windowFor} from "./sources.mjs";
+import {finalize} from "./run.mjs";
+assert(!saturday(Date.parse("2026-12-18T15:59:59Z")));
+assert(saturday(Date.parse("2026-12-18T16:00:00Z")));
+assert(!saturday(Date.parse("2026-12-19T16:00:00Z")));
+assert.deepEqual(windowFor("2026-12-19"),{start:"2026-12-12",end:"2026-12-18"});
+const text="Testing only. A published measurement and a corresponding time period of 12 months.";
+const sources=Array.from({length:6},(_,id)=>({id,text,date:"2026-12-13",url:"https://example.org/"+id,title:"Example",publisher:"test"+id}));
+const fixture={en:{title:"Test",summary:"test weekly",view:"test only"},zh:{title:"测试",summary:"测试材料",view:"测试观点"},
+ stories:sources.map(({id})=>({id,evidence:text,topic:id%2?"materials":"policy",en:{title:"Test",fact:"test text ".repeat(100),advice:"test only"},zh:{title:"测试",fact:"测试材料",advice:"测试建议"}}))};
+const verify=()=>finalize(fixture,sources,"2026-12-19");
+assert.equal(verify().issue.stories.length,6);
+sources[0].date="2026-12-11";
+assert.throws(verify);
+sources[0].date="2026-12-12";
+fixture.stories[0].en.fact+=" 498 ";
+assert.throws(verify,/Unverified number/);
+fixture.stories[0].evidence="This is an unsupported quote for this test only";
+assert.throws(verify,/Evidence/);
+console.log("Passed time window, evidence and numeric verification checks");
+await import("../build.mjs");
