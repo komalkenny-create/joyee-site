@@ -1,0 +1,70 @@
+/* Keep the exported titles readable in viewers that suppress fonts or images. */
+:root {
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+header, header .brand, header nav, header #language {
+  color: #0a203f;
+}
+
+.brand, .mast h1, .subpage h1, .weekly article > h2, #about-title {
+  -webkit-text-fill-color: currentColor;
+}
+
+.brand span { line-height: 1.05; }
+
+.mast {
+  position: relative;
+  color: #0a203f;
+  background: #f2f6fb;
+}
+
+.mast::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 42%;
+  background-color: #dbe5ef;
+  background-image: var(--hero-image);
+  background-position: 78% center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.mast .wrap { position: relative; z-index: 1; }
+.mast .wrap > * { max-width: 57%; }
+.mast h1 { font-size: 52px; line-height: 1.08; color: #0a203f; font-weight: 700; }
+.hero h1 { font-size: clamp(44px, 5.2vw, 81px); }
+.subpage .news-mast h1 { font-size: clamp(40px, 4.5vw, 69px); }
+.mast .lead, .news-mast p.deck { color: #394d67; }
+.hero .lead { max-width: 480px; width: 52%; }
+.hero-actions .cta { color: #fff; background-color: #075cd9; }
+.hero-actions .cta .icon { color: #fff; }
+.hero-actions .plain { color: #064db7; }
+.hero-actions .cta:hover { background-color: #004bb9; }
+.stop { color: #bb4b14; }
+
+#about.contact { background-color: #f2f6fb; color: #0a203f; }
+#about .intro, #about .phones { color: #394d67; }
+
+@media (max-width: 700px) {
+  .mast::after {
+    position: static;
+    display: block;
+    width: 100%;
+    height: 116px;
+    background-position: 80% 42%;
+  }
+  .mast { padding: 0; }
+  .mast .wrap { padding: 40px 0 34px; }
+  .mast .wrap > *, .hero .lead { width: auto; max-width: 100%; }
+  .mast h1 { font-size: 42px; }
+  .mast .hero-actions { gap: 14px; }
+}
+
+.weekly-fallback { padding: 34px 0; }
+.weekly-fallback h3 { margin-top: 25px; }
+.weekly-fallback p { margin: 10px 0; white-space: pre-line; }
+.weekly-fallback a { color: #064db7; text-decoration: underline; }

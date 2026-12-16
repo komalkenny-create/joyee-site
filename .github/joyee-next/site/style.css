@@ -15,6 +15,8 @@
   --header: 80px;
   --space: clamp(60px, 6vw, 94px);
   --radius: 8px;
+  color-scheme: light;
+  color: #0a203f;
   color: var(--ink);
   font: 16px/1.5 "DM Sans", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   scroll-behavior: smooth;
@@ -33,7 +35,7 @@ button { border: 0; padding: 0; background: none; }
 button:disabled { opacity: .45; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #ef843e; outline-offset: 4px; }
-.wrap { width: min(86%, 1280px); margin-inline: auto; }
+.wrap { width: 86%; max-width: 1280px; margin-right: auto; margin-left: auto; }
 .icon-set, .sr { width: 1px; height: 1px; overflow: hidden; position: absolute; clip-path: inset(50%); }
 .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; flex-shrink: 0; }
 .down { transform: rotate(90deg); }
@@ -294,7 +296,7 @@ html:lang(zh-CN) .case-title { line-height: 1.4; }
 .next-stage {padding:24px 0 36px;border-top:1px solid var(--edge);display:flex;gap:24px;justify-content:space-between}
 .next-stage a {white-space:normal}
 .next-stage a:last-child {text-align:right}
-.news-mast {color:white;padding:clamp(46px,5.5vw,88px) 0;background:linear-gradient(90deg,#041b36ed 0%,#032548dd 43%,#05234a0a 90%),var(--hero-image) center 48% /cover}
+.news-mast {color:white;padding:clamp(46px,5.5vw,88px) 0;background-color:#071d38;background-image:linear-gradient(90deg,#041b36ed 0%,#032548dd 43%,#05234a0a 90%),var(--hero-image);background-position:center 48%;background-size:cover}
 .news-mast .eyebrow {margin:0}
 .news-mast p.deck {color:#e2efff;max-width:520px;line-height:1.55;font-size:18px}
 .weekly {padding-top:clamp(40px,4.2vw,75px)}

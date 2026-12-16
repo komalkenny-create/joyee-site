@@ -94,7 +94,7 @@ function renderService(i){
 function renderWeekly(){
  const title=zh("China Sourcing Weekly","中国采购周报");
  document.title=title+" · JOYEE";
- const mast=node("div","","news-mast");
+ const mast=node("div","","news-mast mast");
  const wrap=node("div","","wrap");
  wrap.append(node("p",zh("JOYEE Insights   /   Updated Saturdays","采购观察   /   每周六更新"),"eyebrow"),node("h1",title),
  node("p",zh("What changed in China’s supply chains this week, and what to ask before your next order.","本周中国供应链发生了哪些变化？下单前，哪些问题值得再向工厂确认？"),"deck"));
